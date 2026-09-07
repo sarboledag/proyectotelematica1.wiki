@@ -1,54 +1,52 @@
 # Sistema de Monitoreo Distribuido y Control
 
-Wiki del proyecto del curso **Internet: Arquitectura y Protocolos (Telemática) — 2026-2**.
+Proyecto del curso Internet: Arquitectura y Protocolos (Telemática), 2026-2.
 
-Sistema distribuido para supervisar de forma remota un conjunto de nodos
-(sensores, equipos de red, dispositivos IoT). Los nodos reportan telemetría
-periódica y eventos críticos a un servidor central; los clientes de
-administración consultan el estado de la infraestructura.
+Una organización tiene una infraestructura distribuida de nodos (sensores,
+equipos de red, dispositivos IoT) que hay que supervisar de forma remota. Cada
+nodo reporta su estado de forma periódica y avisa de los eventos críticos que
+ocurren. Un servidor central reúne toda esa información, mantiene el estado de la
+infraestructura y responde las consultas de los clientes de administración.
 
-**Protocolo de capa de aplicación:** DMCP — *Distributed Monitoring and Control Protocol*, versión 1.0 (preliminar).
+La comunicación se hace con **DMCP** (*Distributed Monitoring and Control
+Protocol*), un protocolo de capa de aplicación diseñado para el proyecto sobre un
+transporte híbrido: UDP para la telemetría periódica y TCP para el registro, la
+autenticación, los eventos críticos y las consultas.
 
----
-
-## Fase 1 — Diseño y arquitectura
-
-> Documento preliminar. La sintaxis y las máquinas de estado se refinarán en las
-> Fases 2 y 3, donde se consolidará la especificación completa con estructura
-> tipo RFC.
-
-| # | Página | Contenido |
-|---|---|---|
-| 1 | [Descripción del problema](1-Descripcion-del-problema) | Qué resuelve el sistema, objetivos, alcance de la fase |
-| 2 | [Arquitectura](2-Arquitectura) | Composición mínima, componentes, decisiones de diseño, configuración |
-| 3 | [Entidades participantes](3-Entidades-participantes) | Nodo, SCS, Cliente, AUTH, DNS |
-| 4 | [Protocolo DMCP](4-Protocolo-DMCP) | Formato de mensajes, catálogo, sintaxis preliminar, ejemplos |
-| 5 | [Reglas de comunicación](5-Reglas-de-comunicacion) | Establecimiento, ACKs, temporizadores, manejo de excepciones |
-| 6 | [Análisis TCP vs UDP](6-Analisis-TCP-UDP) | Decisión de transporte, justificada mensaje a mensaje |
-| 7 | [Máquinas de estado](7-Maquinas-de-estado) | Nodo, sesión de nodo en el SCS, cliente, sesión de cliente |
-| 8 | [Alcance y trabajo restante](8-Alcance-y-trabajo-restante) | Qué queda para las Fases 2 y 3 |
-|   | [Glosario](Glosario) | Términos |
-
-## Componentes del sistema
+## Componentes
 
 | Componente | Lenguaje | Rol |
 |---|---|---|
-| **SCS** – Servidor Central de Supervisión | C (sockets Berkeley) | Recibe telemetría y eventos, mantiene el estado, responde consultas, atiende clientes concurrentes |
-| **Nodo** | Python | Reporta telemetría (UDP) y eventos (TCP) al SCS |
-| **Cliente de Administración** | Python | Autentica, consulta estado instantáneo e histórico |
-| **AUTH** – Servicio de Autenticación | Python | Gestiona usuarios y perfiles, emite tokens de sesión firmados |
+| SCS — Servidor Central de Supervisión | C (sockets Berkeley) | Recibe telemetría y eventos, mantiene el estado, responde consultas y atiende varios clientes a la vez |
+| Nodo | Python | Reporta telemetría por UDP y eventos por TCP |
+| Cliente de Administración | Python | Autentica, consulta el estado instantáneo y el histórico |
+| AUTH — Servicio de Autenticación | Python | Gestiona usuarios y perfiles, emite tokens de sesión firmados |
 
-## Cronograma
+## Fase 1 — Diseño y arquitectura
 
-- [x] **Fase 1 — Diseño y arquitectura** (entrega 9 de septiembre)
-- [ ] Fase 2 — Implementación de comunicación básica (entrega 23 de septiembre)
-- [ ] Fase 3 — Concurrencia, resiliencia y pruebas (entrega 30 de septiembre)
+La sintaxis del protocolo y las máquinas de estado de esta fase son una primera
+versión; se afinan durante la implementación en las fases siguientes.
 
-## Repositorio
+| # | Página | Contenido |
+|---|---|---|
+| 1 | [Descripción del problema](1-Descripcion-del-problema) | Qué resuelve el sistema, objetivos y alcance de la fase |
+| 2 | [Arquitectura](2-Arquitectura) | Composición mínima, componentes, decisiones de diseño y configuración |
+| 3 | [Entidades participantes](3-Entidades-participantes) | Nodo, SCS, Cliente, AUTH y DNS |
+| 4 | [Protocolo DMCP](4-Protocolo-DMCP) | Formato de mensajes, catálogo, sintaxis y ejemplos |
+| 5 | [Reglas de comunicación](5-Reglas-de-comunicacion) | Establecimiento, confirmaciones, temporizadores y manejo de excepciones |
+| 6 | [Análisis TCP vs UDP](6-Analisis-TCP-UDP) | La decisión de transporte, justificada mensaje a mensaje |
+| 7 | [Máquinas de estado](7-Maquinas-de-estado) | Nodo, cliente y las sesiones correspondientes en el SCS |
+| 8 | [Alcance y trabajo restante](8-Alcance-y-trabajo-restante) | Qué queda para las Fases 2 y 3 |
+|   | [Glosario](Glosario) | Términos |
 
-El código y este documento en formato único (Markdown y PDF) están en
-[`sarboledag/proyectotelematica1`](https://github.com/sarboledag/proyectotelematica1)
-→ carpeta `docs/`.
+## Avance
+
+- [x] Fase 1 — Diseño y arquitectura (9 de septiembre)
+- [ ] Fase 2 — Implementación de la comunicación básica (23 de septiembre)
+- [ ] Fase 3 — Concurrencia, resiliencia y pruebas (30 de septiembre)
+
+El código está en el repositorio
+[`sarboledag/proyectotelematica1`](https://github.com/sarboledag/proyectotelematica1).
 
 ## Equipo
 
