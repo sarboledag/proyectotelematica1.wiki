@@ -52,4 +52,5 @@ El código y este documento en formato único (Markdown y PDF) están en
 
 ## Equipo
 
-_Completar con los integrantes del grupo._
+- Santiago Arboleda ([@sarboledag](https://github.com/sarboledag))
+- Samuel Orozco
