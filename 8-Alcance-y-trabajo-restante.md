@@ -26,4 +26,4 @@ Queda explícitamente **fuera del alcance de esta fase**:
 - Batería de pruebas (múltiples clientes, peticiones inválidas, desconexiones).
 
 ---
-**Anterior:** [← 7. Máquinas de estado](7-Maquinas-de-estado) · [Inicio](Home)
+**Anterior:** [← 7. Máquinas de estado](7-Maquinas-de-estado) · **Siguiente:** [9. Especificación de DMCP/1.0 →](9-Especificacion-DMCP)

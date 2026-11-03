@@ -11,6 +11,11 @@
 7. [Máquinas de estado](7-Maquinas-de-estado)
 8. [Alcance y trabajo restante](8-Alcance-y-trabajo-restante)
 
+**Fase 2 — Implementación**
+
+9. [Especificación de DMCP/1.0](9-Especificacion-DMCP)
+10. [Implementación de la Fase 2](10-Implementacion-Fase-2)
+
 - [Glosario](Glosario)
 
 ---

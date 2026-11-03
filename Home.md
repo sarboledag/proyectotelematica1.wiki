@@ -39,10 +39,17 @@ versión; se afinan durante la implementación en las fases siguientes.
 | 8 | [Alcance y trabajo restante](8-Alcance-y-trabajo-restante) | Qué queda para las Fases 2 y 3 |
 |   | [Glosario](Glosario) | Términos |
 
+## Fase 2 — Implementación de la comunicación básica
+
+| # | Página | Contenido |
+|---|---|---|
+| 9 | [Especificación de DMCP/1.0](9-Especificacion-DMCP) | Especificación consolidada tipo RFC: primitivas, tamaños de campo, cuerpos, procedimientos, códigos y ejemplos reales |
+| 10 | [Implementación de la Fase 2](10-Implementacion-Fase-2) | Dónde está cada requisito en el código, compilación y ejecución, pruebas y evidencias |
+
 ## Avance
 
 - [x] Fase 1 — Diseño y arquitectura (9 de septiembre)
-- [ ] Fase 2 — Implementación de la comunicación básica (23 de septiembre)
+- [x] Fase 2 — Implementación de la comunicación básica (23 de septiembre)
 - [ ] Fase 3 — Concurrencia, resiliencia y pruebas (30 de septiembre)
 
 El código está en el repositorio
