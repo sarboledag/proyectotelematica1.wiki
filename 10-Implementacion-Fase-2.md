@@ -267,6 +267,8 @@ IP:puerto de origen. Las credenciales no se escriben.
 
 ## 10.6 Pendiente para la Fase 3
 
+> Todo lo de esta lista quedó resuelto en la [Fase 3](11-Fase-3-Concurrencia-Resiliencia).
+
 - Definir y justificar el modelo de concurrencia definitivo del SCS.
 - Temporizadores del SCS: `SOSPECHOSO` tras 2 × `Heartbeat-Interval` sin
   `HEARTBEAT`, `DESCONECTADO` tras 3 ×, y evento `connectivity-loss`.
@@ -277,4 +279,4 @@ IP:puerto de origen. Las credenciales no se escriben.
 - Interfaz gráfica del cliente.
 
 ---
-**Anterior:** [← 9. Especificación de DMCP/1.0](9-Especificacion-DMCP) · [Inicio](Home)
+**Anterior:** [← 9. Especificación de DMCP/1.0](9-Especificacion-DMCP) · **Siguiente:** [11. Fase 3 →](11-Fase-3-Concurrencia-Resiliencia)

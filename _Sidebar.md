@@ -16,6 +16,10 @@
 9. [Especificación de DMCP/1.0](9-Especificacion-DMCP)
 10. [Implementación de la Fase 2](10-Implementacion-Fase-2)
 
+**Fase 3 — Concurrencia y pruebas**
+
+11. [Concurrencia, resiliencia y pruebas](11-Fase-3-Concurrencia-Resiliencia)
+
 - [Glosario](Glosario)
 
 ---

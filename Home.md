@@ -46,11 +46,17 @@ versión; se afinan durante la implementación en las fases siguientes.
 | 9 | [Especificación de DMCP/1.0](9-Especificacion-DMCP) | Especificación consolidada tipo RFC: primitivas, tamaños de campo, cuerpos, procedimientos, códigos y ejemplos reales |
 | 10 | [Implementación de la Fase 2](10-Implementacion-Fase-2) | Dónde está cada requisito en el código, compilación y ejecución, pruebas y evidencias |
 
+## Fase 3 — Concurrencia, resiliencia y pruebas
+
+| # | Página | Contenido |
+|---|---|---|
+| 11 | [Concurrencia, resiliencia y pruebas](11-Fase-3-Concurrencia-Resiliencia) | Modelo de concurrencia y su justificación, temporizadores, control de errores, `SUBSCRIBE`/`ADMIN-CMD`, GUI, pruebas y guía para la sustentación |
+
 ## Avance
 
 - [x] Fase 1 — Diseño y arquitectura (9 de septiembre)
 - [x] Fase 2 — Implementación de la comunicación básica (23 de septiembre)
-- [ ] Fase 3 — Concurrencia, resiliencia y pruebas (30 de septiembre)
+- [x] Fase 3 — Concurrencia, resiliencia y pruebas (30 de septiembre)
 
 El código está en el repositorio
 [`sarboledag/proyectotelematica1`](https://github.com/sarboledag/proyectotelematica1).

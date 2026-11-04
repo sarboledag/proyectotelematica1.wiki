@@ -116,6 +116,11 @@ CRLF                                           ← fin de cabeceras
 | `Status` | entero | `RESPONSE`, `OK`, `REGISTER-ACK` de cierre | `200` |
 | `Rows` | entero | `RESPONSE` | número de filas del cuerpo |
 | `Code` | `<n> <NOMBRE>` | `ERROR` | código de § 9.7, p. ej. `404 UNKNOWN_NODE` |
+| `Types` | lista de `state`, `telemetry`, `event` | `SUBSCRIBE`, su `RESPONSE` | avisos que se quieren recibir |
+| `Update-Type` | `state` \| `telemetry` \| `event` | `UPDATE` | qué cambió |
+| `Command-Id` | 1–31 B | `COMMAND`, `COMMAND-RESULT`, `RESPONSE` de `ADMIN-CMD` | lo asigna el SCS (`cmd-<n>`) |
+| `Action` | `set-interval` \| `read-now` \| `reset` | `ADMIN-CMD`, `COMMAND` | comando para el nodo |
+| `Result` | `ok` \| `error` | `RESPONSE` de `ADMIN-CMD` | el `Status` que devolvió el nodo |
 
 ## 9.4 Catálogo de mensajes y cuerpos
 
@@ -143,10 +148,19 @@ CRLF                                           ← fin de cabeceras
 | `RESPONSE` | TCP | SCS → cliente | `Ack-Seq`, `Status`, `Rows` | filas (abajo) |
 | `ERROR` | ambos | cualquiera | `Ack-Seq` (si se pudo leer el `Seq`), `Flags: ERR`, `Code` | descripción legible |
 
-`SUBSCRIBE`/`UPDATE` y `ADMIN-CMD`/`COMMAND`/`COMMAND-RESULT` están definidos en
-[§ 4.4](4-Protocolo-DMCP) y se implementan en la Fase 3. Mientras tanto el SCS
-responde a `SUBSCRIBE` y `ADMIN-CMD` con `ERROR 503 UNAVAILABLE` (después de
-comprobar el perfil).
+Mensajes añadidos en la Fase 3 (detalle en [§ 11.4 y § 11.5](11-Fase-3-Concurrencia-Resiliencia)):
+
+| TIPO | Canal | Dirección | Cabeceras obligatorias | Cuerpo |
+|---|---|---|---|---|
+| `SUBSCRIBE` | TCP | cliente → SCS | `Node-Id` (o `all`, por defecto), `Types` (opcional) | vacío |
+| `UNSUBSCRIBE` | TCP | cliente → SCS | — | vacío |
+| `UPDATE` | TCP | SCS → cliente | `Node-Id`, `Update-Type`; **sin** `Ack-Seq` | según `Update-Type` (§ 11.4) |
+| `ADMIN-CMD` | TCP | cliente → SCS | `Node-Id`, `Action` | parámetros `k=v` |
+| `COMMAND` | TCP | SCS → nodo | `Command-Id`, `Action` | parámetros `k=v` |
+| `COMMAND-RESULT` | TCP | nodo → SCS | `Ack-Seq`, `Command-Id`, `Status` (`ok` \| `error`) | detalle |
+
+`SUBSCRIBE`, `UNSUBSCRIBE` y `ADMIN-CMD` se responden con `RESPONSE`; el de
+`ADMIN-CMD` lleva además `Command-Id` y `Result`.
 
 ### Cuerpo de `RESPONSE`
 
@@ -221,8 +235,15 @@ expirado (`401` y cierra) y que el perfil lo permita (`403`).
 
 **Cierre.** `DEREGISTER` → `REGISTER-ACK` con `Status: 200`; el SCS marca el
 nodo `RETIRADO` y cierra. Si la conexión de control se cierra sin `DEREGISTER`,
-el nodo queda `DESCONECTADO`. En ambos casos el histórico se conserva y el nodo
-puede volver a registrarse con el mismo `Node-Id`.
+el nodo queda `DESCONECTADO` y se genera el evento `connectivity-loss`. En ambos
+casos el histórico se conserva y el nodo puede volver a registrarse con el mismo
+`Node-Id`.
+
+**Temporizadores, duplicados y pérdidas** (Fase 3): ver
+[§ 11.2 y § 11.3](11-Fase-3-Concurrencia-Resiliencia). En resumen, el SCS marca
+`SOSPECHOSO` a un nodo tras 2 × `Heartbeat-Interval` sin `HEARTBEAT` y
+`DESCONECTADO` tras 3 ×; descarta la telemetría con `Seq` ya recibido o anterior
+al último, y cuenta los huecos como pérdidas.
 
 ## 9.6 Credenciales
 
@@ -249,10 +270,11 @@ AUTH** (variable de entorno `DMCP_SECRET` en ambos procesos).
 | 403 | `FORBIDDEN` | el perfil no permite la consulta | No |
 | 404 | `UNKNOWN_NODE` | `Node-Id` inexistente en una consulta | No |
 | 409 | `ALREADY_REGISTERED` | el `Node-Id` ya tiene una sesión viva, o `REGISTER` repetido en la misma conexión | Sí (en una conexión nueva) |
-| 422 | `INVALID_PARAM` | valor fuera de rango: `Udp-Port`, `Node-Id`, `Severity`, `Count`, `Filter`, métrica que el nodo no reporta | No |
-| 429 | `RATE_LIMITED` | reservado (Fase 3) | — |
-| 500 | `INTERNAL` | registro de nodos lleno (64) | Sí |
-| 503 | `UNAVAILABLE` | operación definida pero aún no habilitada (`SUBSCRIBE`, `ADMIN-CMD`) | No |
+| 408 | `TIMEOUT` | *(Fase 3)* conexión que no se identifica a tiempo, cliente inactivo, mensaje que no se completa, nodo que no responde un `COMMAND` | Sí, salvo en `ADMIN-CMD` |
+| 422 | `INVALID_PARAM` | valor fuera de rango: `Udp-Port`, `Node-Id`, `Severity`, `Count`, `Filter`, `Types`, `Action`, parámetros de `set-interval`, métrica que el nodo no reporta, valor de telemetría fuera de rango | No |
+| 429 | `RATE_LIMITED` | *(Fase 3)* más de `DMCP_RATE_LIMIT` mensajes por segundo en una conexión; AUTH: demasiados intentos fallidos | No |
+| 500 | `INTERNAL` | registro de nodos lleno (64 nodos que no están `RETIRADO`) | Sí |
+| 503 | `UNAVAILABLE` | *(Fase 3)* servidor lleno (`DMCP_MAX_CONN`); `ADMIN-CMD` a un nodo que no está conectado | Sí / No |
 
 AUTH usa `400` (mensaje mal formado o TIPO desconocido) y `401` (credenciales o
 token inválidos).
@@ -425,4 +447,4 @@ Node-Id desconocido
 | `Filter` | `state=active` | acepta los estados de § 7.2 y sus alias en inglés |
 
 ---
-**Anterior:** [← 8. Alcance y trabajo restante](8-Alcance-y-trabajo-restante) · **Siguiente:** [10. Implementación de la Fase 2 →](10-Implementacion-Fase-2)
+**Anterior:** [← 8. Alcance y trabajo restante](8-Alcance-y-trabajo-restante) · **Siguiente:** [10. Implementación de la Fase 2 →](10-Implementacion-Fase-2) · [11. Fase 3 →](11-Fase-3-Concurrencia-Resiliencia)
